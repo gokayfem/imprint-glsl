@@ -1,0 +1,85 @@
+# Imprint GLSL
+
+Keep small type consistent on a moving product. Generate a blank product shot, design the label once, then project that same artwork onto the surface in every frame.
+
+[![Three synchronized views of a red can showing the tracking grid, projected lettering and finished print](assets/projection.jpg)](https://raw.githubusercontent.com/gokayfem/imprint-glsl/main/assets/imprint.mp4)
+
+**[Watch the 36.5-second film](https://raw.githubusercontent.com/gokayfem/imprint-glsl/main/assets/imprint.mp4)** · [Shot breakdown](docs/film.md) · [Fragment shader](src/print.glsl) · [Try your own artwork](#use-your-own-artwork)
+
+The five examples include the original stills, blank videos, masks, reference maps, motion tracks and shader-rendered artwork. Rendering them runs locally without API keys, font downloads or generation calls.
+
+## Render a shot
+
+Tested with Python 3.12 on Apple silicon. Install FFmpeg with `libx264` and `ffprobe`. ModernGL needs an OpenGL 3.3 context or newer. On headless machines with a working EGL driver, try `GL_BACKEND=egl`.
+
+```sh
+git clone https://github.com/gokayfem/imprint-glsl.git
+cd imprint-glsl
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python src/render.py --shots 1
+```
+
+Open `films/01-Riva.mp4`. To render all five and examine the small print, run
+
+```sh
+python src/render.py
+python src/check.py
+```
+
+Open [Review.html](Review.html) locally after both commands finish. Press **B** to switch between the blank source and final print. Use the arrow keys to step through the shot and watch the magnified crop. The five videos are 1920 × 1440 at 24 fps, each five seconds long. The renderer upsamples the 960 × 720 source and shades the lettering at output resolution. Re-running it replaces the selected films.
+
+| ID | Product | How placement is tracked | Detail to inspect |
+| --- | --- | --- | --- |
+| 1 | Riva · aluminum can | Side edges, rim curvature and rotation measured from condensation | Lot code |
+| 2 | Veil · glass bottle | Silhouette and keyframed glass bevel | Volume |
+| 3 | Relay · portable drive | Four screw centers | Serial number |
+| 4 | Nival · tapered tube | Side edges, seam, shoulder and rotation at four heights | Ingredients |
+| 5 | Oru · paper carton | Front fold and outer edges | Origin |
+
+## How it works
+
+1. **Generate unprinted footage.** Nano Banana 3 supplies the stills and Muse Video 2 animates them. [Generation inputs](recipes/inputs.json) record the prompts and point coordinates. To reuse a recipe, supply the matching shot's still for `$still` or video for `$video`. In the maps stage, jobs 1–5 are surface normals and 6–10 are the corresponding depth maps. New generations require fresh tracking.
+2. **Find the surface.** SAM 3.1 supplies one run-length encoded mask per frame. [track.py](src/track.py) estimates a quadrilateral for each product. [surface_fit.py](src/surface_fit.py) measures the visible curves on the can and tube. The reference normal and depth estimates guide shading. The shader samples those estimates using the first frame's coordinates.
+3. **Build the print.** [designs.py](src/designs.py) defines the type and marks. Python reads font outlines and submits triangles. The [winding](src/winding.frag) and [resolve](src/resolve.frag) passes turn the shapes into coverage at eight samples per axis per design unit. The resulting print separations are cached in [dies](dies).
+4. **Project and shade.** [print.glsl](src/print.glsl) maps each output pixel into label coordinates. It adjusts for curvature and roll, filters the print with texture gradients, clips it to the mask and blends it with the surface in linear light. Reflections and texture come from the moving plate. FFmpeg encodes the result and copies the example audio.
+
+## Use your own artwork
+
+This command places a transparent label on the drive using the same shader. Replace `assets/relay.png` with an 8-bit RGBA PNG to try a different design.
+
+```sh
+python src/pin.py --video plates/3.mp4 --track maps/3-track.json \
+  --art assets/relay.png --out out/relay.mp4
+```
+
+For a new **flat face**, provide a constant-frame-rate clip and a corner track. Each quad lists the top left, top right, bottom right and bottom left corners in that order. Coordinates are input pixel centers, measured from the top left. Provide one quad per frame as a JSON array, or use a JSON object keyed by zero-based frame number.
+
+```json
+{
+  "0":  [[180,320],[660,145],[760,400],[280,580]],
+  "24": [[200,320],[680,145],[780,400],[300,580]]
+}
+```
+
+The keyed form interpolates corners linearly and holds the nearest key outside that range. Use more keys for nonlinear motion. Optional inputs are `--mask` for a synchronized white-on-black subject video, `--normals` for a reference RGB normal map, `--depth` for a grayscale reference with white in the distance, and `--scale 2` for double resolution. Choose a fresh output filename.
+
+For a **curved product**, start with the can or tube calibration. The supplied trackers use shot-specific features. A new object needs its own fit, particularly when the surface turns away from the camera or passes behind another object.
+
+## Inspect and modify
+
+```sh
+python -m unittest discover -s tests
+python src/render.py --shots 1 4 --frames 0 60 119 --debug 6
+```
+
+Find the PNGs in `cache/review`. Debug modes show projected coverage (1), normals (2), relative depth (3), mask (4), lighting (5) and the tracking grid (6). Omit `--debug` for the finished print.
+
+- **Motion** — Run `python src/track.py` and then `python src/surface_fit.py` to replace the supplied track and curvature files from the example videos and masks.
+- **Typography** — Edit [designs.py](src/designs.py) and run `python src/render.py --shots 1 --rebuild` to rebuild that design in memory. This optional path requires the local fonts listed in [outline.py](src/outline.py). Font files are excluded.
+- **Print quality** — [check.py](src/check.py) decodes the finished films and samples one small line in product coordinates on every frame. It writes `proofs/Microprint.png` and `proofs/checks.json`. Correlation measures similarity to the supplied artwork. It cannot establish spelling accuracy, readability or physical registration independently of the track.
+
+## Shader credits
+
+Color transfer and luminance helpers come from [Shader Skills](https://github.com/gokayfem/shader-skills). The paper treatment adapts the noise functions and ink behavior of [GLSL Studies, print 04](https://github.com/gokayfem/glsl-studies/blob/main/print/lib/04_letterpress_impression_with_ink_squeeze.glsl). The [third-party notices](licenses) cover those contributions.

@@ -1,0 +1,407 @@
+[
+  {
+    "stage": "stills",
+    "jobs": [
+      {
+        "index": 1,
+        "endpoint_id": "google/nano-banana-3",
+        "input": {
+          "prompt": "Make one full bleed photoreal campaign product photograph, horizontal 4:3. Show a single tall standard cylindrical beverage can, satin vermilion red enamel with bare silver rolled rims and bright tactile cold condensation droplets especially on the edges, hovering tilted 11 degrees clockwise at center. An exuberant frozen arc of sparkling clear soda surges up BEHIND it from bottom left, droplets catching like diamonds, two thin backlit blood orange wheels partly cropped far to the sides. Saturated sun-orange seamless backdrop darkening to deep warm red in one corner. Hard sparkling highlights, punchy modern Italian aperitivo campaign, camera at can mid-height. Show the whole can occupying 83% of picture height with a solid uninterrupted blank red front. An unbranded blank packaging prototype with absolutely nothing printed or embossed on the product. No letters, no label, no text, no logo, no watermarks or graphics anywhere. One product only. No hands. Frame the complete hero product with all edges visible, tack sharp across the entire front surface. Shot on medium format, real optical detail and material imperfections.",
+          "aspect_ratio": "4:3",
+          "resolution": "1K",
+          "output_format": "png",
+          "num_images": 1
+        },
+        "output_path": "/images/0/url"
+      },
+      {
+        "index": 2,
+        "endpoint_id": "google/nano-banana-3",
+        "input": {
+          "prompt": "Make one full bleed photoreal campaign product photograph, horizontal 4:3. Show a single luxurious eau de parfum bottle, wide rectangular low block of polished, optically clear pale chartreuse glass, thick bevels, a large perfectly flat square front face, very pale straw yellow perfume inside, and a tactile spherical black lacquer cap on a slim golden neck. The bottle stands at center on a sunlit limestone ledge, very close to camera, almost perfectly frontal with only a sliver of right side, upright and fills 85% of image height. Pale celadon sky backdrop, soft out of focus olive branches at the upper left, warm graphic dappled caustics through the heavy glass base and long diagonal shadow on pale green limestone. Direct late afternoon sun, luminous, art-directed Mediterranean fragrance editorial. Keep center of glass light and clear. An unbranded blank packaging prototype with absolutely nothing printed or embossed on the product. No letters, no label, no text, no logo, no watermarks or graphics anywhere. One product only. No hands. Frame the complete hero product with all edges visible, tack sharp across the entire front surface. Shot on medium format, real optical detail and material imperfections.",
+          "aspect_ratio": "4:3",
+          "resolution": "1K",
+          "output_format": "png",
+          "num_images": 1
+        },
+        "output_path": "/images/0/url"
+      },
+      {
+        "index": 3,
+        "endpoint_id": "google/nano-banana-3",
+        "input": {
+          "prompt": "Make one full bleed photoreal campaign product photograph, horizontal 4:3. Show a single industrial-design portable external SSD drive seen from directly above. Low, wide landscape rectangle, 1.65 times wider than tall with rounded corners. Punchy safety orange anodized aluminum, broad uninterrupted featureless flat top with a tiny dark torx screw in each of its four corners, charcoal rubber perimeter bumper, one tiny emerald LED at the upper right edge. Diagonal composition, rotated counterclockwise 13 degrees, big at 66% of image width. Single thick braided black usb cable plugged into its right short side snakes off to frame right. It rests on a dark graphite machined metal worktable with deep parallel channels. Cold blue slant of light and very bright edge glint. Precision industrial design, hyperreal, utilitarian, dramatic macro tech editorial. An unbranded blank packaging prototype with absolutely nothing printed or embossed on the product. No letters, no label, no text, no logo, no watermarks or graphics anywhere. One product only. No hands. Frame the complete hero product with all edges visible, tack sharp across the entire front surface. Shot on medium format, real optical detail and material imperfections.",
+          "aspect_ratio": "4:3",
+          "resolution": "1K",
+          "output_format": "png",
+          "num_images": 1
+        },
+        "output_path": "/images/0/url"
+      },
+      {
+        "index": 4,
+        "endpoint_id": "google/nano-banana-3",
+        "input": {
+          "prompt": "Make one full bleed photoreal campaign product photograph, horizontal 4:3. Show a single closed ultramarine cobalt blue matte aluminum cosmetic hand cream squeeze tube with a wide crimped seam at top, round shoulders near bottom tapering to a short ribbed silver screw cap at bottom. A broad, smooth, pristine lapis blue face entirely visible, cap on, applied fine dew. Top-down macro, tube lying face up at 16 degrees clockwise from vertical on a bed of large luminous cracked clear ice slabs in shallow blue water. Beautiful splashes and bubbles along outside edges only. Daylight gleams through ice casting prismatic sun streaks. Backlit electric cyan and blue luxury alpine skincare campaign. Centered, including cap occupies 85% image height. An unbranded blank packaging prototype with absolutely nothing printed or embossed on the product. No letters, no label, no text, no logo, no watermarks or graphics anywhere. One product only. No hands. Frame the complete hero product with all edges visible, tack sharp across the entire front surface. Shot on medium format, real optical detail and material imperfections.",
+          "aspect_ratio": "4:3",
+          "resolution": "1K",
+          "output_format": "png",
+          "num_images": 1
+        },
+        "output_path": "/images/0/url"
+      },
+      {
+        "index": 5,
+        "endpoint_id": "google/nano-banana-3",
+        "input": {
+          "prompt": "Make one full bleed photoreal campaign product photograph, horizontal 4:3. Show one rectangular tall luxury tea carton of rich warm ivory tactile uncoated paper on a low black plinth. Entirely blank broad matte front, crisp edges, height 1.38 times its width. At eye level, front faces viewer with a narrow slice of the right side visible for dimensionality. Centered filling 80% of image height. Behind it great folds of deep garnet crimson silk sweep from upper left to lower right as if caught in wind, with sumptuous scarlet ridges and near-black shadows. A single delicate real red camellia blossom rests on the left of plinth. Hard raking side-light reveals paper grain, warm pool of light on the ivory front. Dramatic exquisite Japanese still life fashion campaign. An unbranded blank packaging prototype with absolutely nothing printed or embossed on the product. No letters, no label, no text, no logo, no watermarks or graphics anywhere. One product only. No hands. Frame the complete hero product with all edges visible, tack sharp across the entire front surface. Shot on medium format, real optical detail and material imperfections.",
+          "aspect_ratio": "4:3",
+          "resolution": "1K",
+          "output_format": "png",
+          "num_images": 1
+        },
+        "output_path": "/images/0/url"
+      }
+    ]
+  },
+  {
+    "stage": "video",
+    "jobs": [
+      {
+        "index": 1,
+        "endpoint_id": "meta/muse-video-2/image-to-video",
+        "input": {
+          "image_url": "$still",
+          "duration": 5,
+          "resolution": "720p",
+          "prompt": "Single continuous five second luxury commercial packshot on a motion control rig. The suspended can slowly rocks from its starting tilt toward almost upright as the camera inches closer. Cold sparkling soda whips up in a twisting sheet behind it, breaking into brilliant backlit suspended beads in extreme slow motion, slices spin at the far edges. The condensation stays pinned to the red metal and glitters. Splash and hiss. Keep the entire beverage can centered and fully in frame from start to finish with the blank unmarked front face always in crisp focus. Preserve its exact shape, material and color. No occlusion. No cuts, no writing, no printed decoration, no words or graphics. Only subtle natural sound design, no music or voices."
+        },
+        "output_path": "/video/url"
+      },
+      {
+        "index": 2,
+        "endpoint_id": "meta/muse-video-2/image-to-video",
+        "input": {
+          "image_url": "$still",
+          "duration": 5,
+          "resolution": "720p",
+          "prompt": "Single continuous five second luxury commercial packshot on a motion control rig. Make a restrained slow lateral dolly to camera right, revealing slightly more of the right bevel of the perfume bottle, smooth 8 degree arc, creeping closer. Sunlight refracts into a dancing ripple of caustic light on the stone, olive leaves sway in a breeze moving their shadows to the side of the bottle. Warm wind and rustling leaves. Keep the entire perfume bottle centered and fully in frame from start to finish with the blank unmarked front face always in crisp focus. Preserve its exact shape, material and color. No occlusion. No cuts, no writing, no printed decoration, no words or graphics. Only subtle natural sound design, no music or voices."
+        },
+        "output_path": "/video/url"
+      },
+      {
+        "index": 3,
+        "endpoint_id": "meta/muse-video-2/image-to-video",
+        "input": {
+          "image_url": "$still",
+          "duration": 5,
+          "resolution": "720p",
+          "prompt": "Single continuous five second luxury commercial packshot on a motion control rig. Overhead macro camera glides in closer to the rigid SSD and smoothly rolls clockwise about 12 degrees. Thin strip of bright white reflected light travels slowly over the orange brushed alloy from left to right. The tiny green status light pulses softly. Keep the orange surface smooth, four screws and connected cable in place. A quiet electronic hum. Keep the entire orange portable hard drive centered and fully in frame from start to finish with the blank unmarked front face always in crisp focus. Preserve its exact shape, material and color. No occlusion. No cuts, no writing, no printed decoration, no words or graphics. Only subtle natural sound design, no music or voices."
+        },
+        "output_path": "/video/url"
+      },
+      {
+        "index": 4,
+        "endpoint_id": "meta/muse-video-2/image-to-video",
+        "input": {
+          "image_url": "$still",
+          "duration": 5,
+          "resolution": "720p",
+          "prompt": "Single continuous five second luxury commercial packshot on a motion control rig. Slow tracking push in toward the top of the blue tube, staying overhead. The whole tube bobs gently on the ice and drifts counterclockwise a little. Clear meltwater ripples between ice blocks, with flecks of refracted light gliding on the blue tube and dancing underwater caustics. Ice ticking and little sounds of moving water. Keep the entire blue tube centered and fully in frame from start to finish with the blank unmarked front face always in crisp focus. Preserve its exact shape, material and color. No occlusion. No cuts, no writing, no printed decoration, no words or graphics. Only subtle natural sound design, no music or voices."
+        },
+        "output_path": "/video/url"
+      },
+      {
+        "index": 5,
+        "endpoint_id": "meta/muse-video-2/image-to-video",
+        "input": {
+          "image_url": "$still",
+          "duration": 5,
+          "resolution": "720p",
+          "prompt": "Single continuous five second luxury commercial packshot on a motion control rig. Graceful slow camera orbit a few degrees towards the front of the cream box, reducing the visible right panel, with a gentle push in. Billow the crimson satin behind the stationary box in one voluptuous slow wave. Warm window light drifts over the paper grain. The camellia stays still on the plinth. Soft fabric rustling. Keep the entire white box centered and fully in frame from start to finish with the blank unmarked front face always in crisp focus. Preserve its exact shape, material and color. No occlusion. No cuts, no writing, no printed decoration, no words or graphics. Only subtle natural sound design, no music or voices."
+        },
+        "output_path": "/video/url"
+      }
+    ]
+  },
+  {
+    "stage": "maps",
+    "jobs": [
+      {
+        "index": 1,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "surface_normals",
+          "resolution": "1K",
+          "prompt": "Treat the beverage can as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      },
+      {
+        "index": 6,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "metric_depth",
+          "resolution": "1K",
+          "prompt": "Treat the beverage can as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      },
+      {
+        "index": 2,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "surface_normals",
+          "resolution": "1K",
+          "prompt": "Treat the perfume bottle as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      },
+      {
+        "index": 7,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "metric_depth",
+          "resolution": "1K",
+          "prompt": "Treat the perfume bottle as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      },
+      {
+        "index": 3,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "surface_normals",
+          "resolution": "1K",
+          "prompt": "Treat the orange portable hard drive as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      },
+      {
+        "index": 8,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "metric_depth",
+          "resolution": "1K",
+          "prompt": "Treat the orange portable hard drive as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      },
+      {
+        "index": 4,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "surface_normals",
+          "resolution": "1K",
+          "prompt": "Treat the blue tube as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      },
+      {
+        "index": 9,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "metric_depth",
+          "resolution": "1K",
+          "prompt": "Treat the blue tube as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      },
+      {
+        "index": 5,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "surface_normals",
+          "resolution": "1K",
+          "prompt": "Treat the white box as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      },
+      {
+        "index": 10,
+        "endpoint_id": "google/nano-banana-3/dense-perception",
+        "input": {
+          "image_url": "$still",
+          "task": "metric_depth",
+          "resolution": "1K",
+          "prompt": "Treat the white box as an opaque solid. Preserve the macro geometry of the front surface, even under reflections, condensation or highlights. Ignore the optical effect of any glass or water. Keep the exact input camera and pixel alignment."
+        },
+        "output_path": "/image/url"
+      }
+    ]
+  },
+  {
+    "stage": "sam",
+    "jobs": [
+      {
+        "index": 1,
+        "endpoint_id": "fal-ai/sam-3-1/video-rle",
+        "input": {
+          "video_url": "$video",
+          "max_num_objects": 1,
+          "point_prompts": [
+            {
+              "x": 480,
+              "y": 365,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 520,
+              "y": 140,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 447,
+              "y": 595,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            }
+          ]
+        },
+        "output_path": "/rle"
+      },
+      {
+        "index": 2,
+        "endpoint_id": "fal-ai/sam-3-1/video-rle",
+        "input": {
+          "video_url": "$video",
+          "max_num_objects": 1,
+          "point_prompts": [
+            {
+              "x": 480,
+              "y": 416,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 480,
+              "y": 155,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 433,
+              "y": 556,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            }
+          ]
+        },
+        "output_path": "/rle"
+      },
+      {
+        "index": 3,
+        "endpoint_id": "fal-ai/sam-3-1/video-rle",
+        "input": {
+          "video_url": "$video",
+          "max_num_objects": 1,
+          "point_prompts": [
+            {
+              "x": 480,
+              "y": 360,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 260,
+              "y": 431,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 670,
+              "y": 286,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            }
+          ]
+        },
+        "output_path": "/rle"
+      },
+      {
+        "index": 4,
+        "endpoint_id": "fal-ai/sam-3-1/video-rle",
+        "input": {
+          "video_url": "$video",
+          "max_num_objects": 1,
+          "point_prompts": [
+            {
+              "x": 482,
+              "y": 330,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 523,
+              "y": 170,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 422,
+              "y": 575,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            }
+          ]
+        },
+        "output_path": "/rle"
+      },
+      {
+        "index": 5,
+        "endpoint_id": "fal-ai/sam-3-1/video-rle",
+        "input": {
+          "video_url": "$video",
+          "max_num_objects": 1,
+          "point_prompts": [
+            {
+              "x": 471,
+              "y": 352,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 440,
+              "y": 170,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            },
+            {
+              "x": 480,
+              "y": 560,
+              "label": 1,
+              "frame_index": 0,
+              "object_id": 1
+            }
+          ]
+        },
+        "output_path": "/rle"
+      }
+    ]
+  }
+]

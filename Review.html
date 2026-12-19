@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imprint — Microtype in motion</title>
+<style>
+:root{color-scheme:dark;--fg:#f4f2ed;--gray:#adaeab;--line:#363735;--paper:#161716}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--fg);font-family:"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(94vw,1540px,175vh);margin:0 auto;padding:24px 0 32px}
+header,.row,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header{border-bottom:1px solid var(--line);padding-bottom:19px}h1,h2,p{margin:0}
+h1{font-size:37px;letter-spacing:-2px;font-weight:580;line-height:1}h1 i{font-family:Georgia,serif;font-weight:400}
+small,.mono,output,.eyebrow{font:11px/1.45 'IBM Plex Mono',Menlo,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--gray)}
+button,a{appearance:none;color:inherit;background:none;font:inherit;border:none;padding:0;cursor:pointer;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid #e1fb77;outline-offset:2px}
+a:hover{color:#e1fb77}
+nav{margin:22px 0;gap:12px}
+nav button{display:flex;align-items:center;gap:12px;text-align:left;width:20%;font-size:15px;padding-bottom:12px;color:#abada9;border-bottom:2px solid transparent}
+nav button:hover{color:white}nav button[aria-pressed=true]{color:white;border-color:var(--fg)}
+nav img{width:68px;aspect-ratio:4/3;object-fit:cover;display:block}nav b{font-weight:500;display:block;letter-spacing:-.04em}nav small{display:block;font-size:10px;letter-spacing:.01em}
+.grid{display:grid;grid-template-columns:2.08fr 1fr;gap:clamp(20px,3vw,48px)}
+.screen{position:relative;aspect-ratio:4/3;background:#090909;cursor:pointer}
+video{width:100%;height:100%;object-fit:contain;display:block}
+.screen video{position:absolute;left:0;top:0}
+.controls{height:50px}.controls button{width:40px;font-size:13px;text-align:left}
+#mute{text-align:right;width:58px}input[type=range]{flex:1;min-width:0;accent-color:white;height:3px;cursor:pointer}
+output{white-space:nowrap}
+aside{display:flex;flex-direction:column;gap:19px;padding:2px 0}
+h2{font-size:clamp(37px,4.1vw,69px);font-weight:490;line-height:.98;letter-spacing:-.055em}
+.label{color:#babbb9;font-size:15px;line-height:1.48;max-width:43ch;text-wrap:pretty}
+.switch{display:flex;border:1px solid #5b5c59;border-radius:4px;overflow:hidden}
+.switch button{flex:1;font-size:14px;height:38px;}
+.switch button[aria-pressed=true]{background:var(--fg);color:#151515}
+canvas{background:#080808;width:100%;aspect-ratio:2.35;display:block}
+.detail .row{margin:0 0 11px}.note{padding-top:13px;font-size:14px;line-height:1.45;color:#cdceca}
+.links{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:14px}
+#maps{display:flex;gap:19px}
+@media(max-width:1060px){nav img{width:49px}nav small{display:none}.grid{grid-template-columns:1.8fr 1fr}aside{gap:14px}.label{font-size:14px}.links{font-size:12px}main{padding-top:16px}}
+@media(max-width:780px){.grid{display:block}main{width:92vw}nav{gap:8px;margin:15px 0 19px}nav button{display:block;padding-bottom:6px;font-size:14px}nav img{width:100%;margin-bottom:6px}header .mono{font-size:9px;text-align:right}h1{font-size:29px}.controls{height:42px}aside{margin-top:10px}.detail{order:-1}.links{margin-top:4px}h2{font-size:35px}.label{max-width:none}}
+</style>
+<main>
+<header><h1>Impr<i>i</i>nt</h1><span class="mono">Microtype in motion  &nbsp; / &nbsp;  Five studies</span></header>
+<nav aria-label="Product studies"></nav>
+<div class="grid">
+<section>
+<div class="screen" role="button" aria-label="Toggle playback" tabindex="0">
+<video id="original" playsinline muted loop preload="auto"></video>
+<video id="final" playsinline muted loop preload="auto"></video>
+</div>
+<div class="controls">
+<button id="play">Play</button><input type="range" aria-label="Frame" id="time" value="0" min="0" max="119" step="1">
+<output id="index">001 / 120</output><button id="mute">Unmute</button>
+</div>
+</section>
+<aside>
+<div class="row"><h2 id="name"></h2><span class="eyebrow" id="stock"></span></div>
+<p class="label" id="about"></p>
+<div class="switch"><button id="blank" aria-pressed="false">Muse original</button><button id="ink" aria-pressed="true">Final print</button></div>
+<div class="detail">
+<div class="row"><span class="eyebrow" id="line"></span><span class="eyebrow">Tracked crop</span></div>
+<canvas width="940" height="400" aria-label="Magnified microtype from the active video"></canvas>
+<p class="note" id="wording"></p>
+</div>
+<div class="links"><div id="maps"><a id="depth" target="_blank">Depth ↗</a><a id="normal" target="_blank">Normals ↗</a></div><a id="download" download>Download MP4 ↓</a></div>
+</aside>
+</div>
+</main>
+<script src="proofs/centers.js"></script>
+<script>
+const films=[
+['01-Riva','Riva','Aluminum','A chilled can tilts and spins. Droplets on the enamel reveal how far the lettering should travel around the cylinder.','Lot code','LOT 07 19 / IT',352],
+['02-Veil','Veil','Glass','The changing width of the front bevel sets the angle of the lettering as the camera moves past the bottle.','Volume','75 ML    2.5 FL. OZ.',362],
+['03-Relay','Relay','Anodized alloy','Four corner screws anchor the type and barcode. A moving reflection passes across the black ink.','Serial number','S/N    RY02–K9–004831',570],
+['04-Nival','Nival','Satin tube','The seam anchors the lettering as the tube turns. The print wraps more tightly toward the rounded cap.','Ingredients','GLYCERIN + OAT',398],
+['05-Oru','Oru','Paper','The front fold guides the artwork as the carton comes into view. The ink picks up the grain of the paper.','Origin','UJI / KYOTO / JAPAN',505]];
+const $=s=>document.querySelector(s), videos=[$('#original'),$('#final')], hero=videos[1], raw=videos[0],ctx=$('canvas').getContext('2d');
+let shot=0,mode=1,drag=false,last=-1;
+function getPlayer(){return videos[mode]}
+films.forEach(([file,name,stock],i)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML='<img alt="" src="proofs/'+file+'.jpg"><span><b>'+name+'</b><small>'+stock+'</small></span>';
+ btn.onclick=()=>load(i);$('nav').appendChild(btn)
+});
+function load(i){
+ shot=i;last=-1;
+ const [file,title,stock,about,line,wording]=films[i];
+ document.querySelectorAll('nav button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+ for(const [k,v] of Object.entries({name:title,stock,about,line,wording}))$('#'+k).textContent=v;
+ $('#depth').href='maps/'+(i+1)+'-depth.png';$('#normal').href='maps/'+(i+1)+'-normal.png';
+ hero.src=$('#download').href='films/'+file+'.mp4';raw.src='plates/'+(i+1)+'.mp4';
+ choose(1);
+ hero.poster='proofs/'+file+'.jpg';raw.poster='plates/'+(i+1)+'.png';
+ ctx.clearRect(0,0,940,400);run()
+}
+function run(){videos.forEach(v=>v.play().catch(()=>{}))}
+function pause(){videos.forEach(v=>v.pause())}
+function play(){hero.paused?run():pause()}
+function choose(value){
+ mode=value;
+ hero.style.opacity=mode===1?'1':'0';
+ ['#blank','#ink'].forEach((k,j)=>$(k).setAttribute('aria-pressed',j===mode));
+ last=-1;sync(true)
+}
+function sync(force=false){
+ for(const other of videos){
+  if(other===hero)continue;
+  if(other.readyState>=1&&Math.abs(other.currentTime-hero.currentTime)>(force ? .016 : .05)&&!other.seeking)other.currentTime=hero.currentTime;
+  if(!hero.paused&&other.paused&&other.readyState>=2)other.play().catch(()=>{});
+ }
+}
+function seek(n){
+ pause();videos.forEach(v=>{if(v.readyState>=1)v.currentTime=(Math.min(119,Math.max(0,n))+.15)/24});last=-1
+}
+function update(){
+ const v=getPlayer();
+ const f=Math.min(119,Math.max(0,Math.floor(v.currentTime*24+.0001)));
+ if(!drag)$('#time').value=f;
+ $('#index').textContent=String(f+1).padStart(3,'0')+' / 120';
+ $('#play').textContent=hero.paused?'Play':'Pause';
+ if(!hero.paused)sync();
+ if(v.readyState>=2&&!v.seeking&&f!==last){
+  const [x,y]=centers[shot][f];
+  const w=films[shot][6]/1920,h=w*4/3*400/940;
+  ctx.drawImage(v,(x-w/2)*v.videoWidth,(Math.min(y,1-h/2)-h/2)*v.videoHeight,w*v.videoWidth,h*v.videoHeight,0,0,940,400);
+  last=f
+ }
+ requestAnimationFrame(update)
+}
+$('#play').onclick=$('.screen').onclick=play;
+$('#mute').onclick=()=>{hero.muted=!hero.muted;$('#mute').textContent=hero.muted?'Unmute':'Mute'};
+$('#blank').onclick=()=>choose(0);$('#ink').onclick=()=>choose(1);
+$('#time').oninput=e=>{drag=true;seek(Number(e.target.value))};
+$('#time').onchange=()=>{drag=false};
+document.onkeydown=e=>{
+ if(e.target.matches('input,button,a'))return;
+ if(['ArrowLeft','ArrowRight',' ','Enter'].includes(e.key))e.preventDefault();
+ if(e.key===' '||e.key==='Enter')play();
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')seek(Math.floor(hero.currentTime*24)+(e.key==='ArrowLeft'?-1:1));
+ if(e.key.toLowerCase()==='b')choose(mode===1?0:1)
+};
+if(typeof centers==='undefined'){
+ document.querySelector('main').textContent='Run python src/render.py and python src/check.py in the project folder, then reload this page.';
+}else{
+ load(0);update();
+}
+</script>
+</html>
