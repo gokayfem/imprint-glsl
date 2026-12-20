@@ -7,7 +7,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from check import positions
 from media import H, W, masks, matrix, read_map, tracks, unit, warp
+from motion import smooth_motion
 from pin import corners
 from render import matte
 
@@ -36,6 +38,34 @@ class PlanarTrack(unittest.TestCase):
 
     def test_dense_track(self):
         np.testing.assert_array_equal(corners([self.q.tolist()], 1), [self.q])
+
+
+class Motion(unittest.TestCase):
+    def test_accelerating_move_has_no_lag(self):
+        t = np.arange(120, dtype=float)
+        path = np.column_stack([30 + 1.5 * t, 100 - 0.003 * t**2])
+        np.testing.assert_allclose(smooth_motion(path), path, atol=1e-7, rtol=0)
+
+    def test_subpixel_jitter(self):
+        t = np.arange(120)
+        path = 10 + t * 0.4
+        result = smooth_motion(path + 0.4 * (-1.0) ** t)
+        self.assertLess(np.max(np.abs(result - path)), 0.1)
+
+    def test_projected_motion(self):
+        # Check the final projection across the label, including spin and bend.
+        x, y = np.meshgrid([0.25, 0.5, 0.75], [0.2, 0.5, 0.85])
+        for i in range(1, 6):
+            with self.subTest(shot=i):
+                spin = read_map(i, "spin") if i in (1, 4) else np.zeros(120)
+                points = np.array(
+                    [positions(i, q, spin[n], x, y, n) for n, q in enumerate(tracks(i))]
+                )
+                travel = np.linalg.norm(points[-1] - points[0], axis=-1)
+                self.assertGreater(travel.min(), 10)
+                # The tube changes direction faster than the other products.
+                jerk = np.linalg.norm(np.diff(points, n=3, axis=0), axis=-1)
+                self.assertLess(jerk.max(), 0.15 if i == 4 else 0.01)
 
 
 class Products(unittest.TestCase):

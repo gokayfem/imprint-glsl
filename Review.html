@@ -74,6 +74,7 @@ const films=[
 ['04-Nival','Nival','Satin tube','The seam anchors the lettering as the tube turns. The print wraps more tightly toward the rounded cap.','Ingredients','GLYCERIN + OAT',398],
 ['05-Oru','Oru','Paper','The front fold guides the artwork as the carton comes into view. The ink picks up the grain of the paper.','Origin','UJI / KYOTO / JAPAN',505]];
 const $=s=>document.querySelector(s), videos=[$('#original'),$('#final')], hero=videos[1], raw=videos[0],ctx=$('canvas').getContext('2d');
+const presented=new Map();
 let shot=0,mode=1,drag=false,last=-1;
 function getPlayer(){return videos[mode]}
 films.forEach(([file,name,stock],i)=>{
@@ -82,7 +83,7 @@ films.forEach(([file,name,stock],i)=>{
  btn.onclick=()=>load(i);$('nav').appendChild(btn)
 });
 function load(i){
- shot=i;last=-1;
+ shot=i;last=-1;presented.clear();
  const [file,title,stock,about,line,wording]=films[i];
  document.querySelectorAll('nav button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
  for(const [k,v] of Object.entries({name:title,stock,about,line,wording}))$('#'+k).textContent=v;
@@ -99,7 +100,7 @@ function choose(value){
  mode=value;
  hero.style.opacity=mode===1?'1':'0';
  ['#blank','#ink'].forEach((k,j)=>$(k).setAttribute('aria-pressed',j===mode));
- last=-1;sync(true)
+ last=-1;sync(true);drawCrop(getPlayer())
 }
 function sync(force=false){
  for(const other of videos){
@@ -111,21 +112,32 @@ function sync(force=false){
 function seek(n){
  pause();videos.forEach(v=>{if(v.readyState>=1)v.currentTime=(Math.min(119,Math.max(0,n))+.15)/24});last=-1
 }
-function update(){
- const v=getPlayer();
- const f=Math.min(119,Math.max(0,Math.floor(v.currentTime*24+.0001)));
+function drawCrop(v){
+ if(v!==getPlayer()||v.readyState<2||v.seeking)return;
+ const f=presented.get(v);
+ if(f===undefined||f===last)return;
  if(!drag)$('#time').value=f;
  $('#index').textContent=String(f+1).padStart(3,'0')+' / 120';
- $('#play').textContent=hero.paused?'Play':'Pause';
- if(!hero.paused)sync();
- if(v.readyState>=2&&!v.seeking&&f!==last){
-  const [x,y]=centers[shot][f];
-  const w=films[shot][6]/1920,h=w*4/3*400/940;
-  ctx.drawImage(v,(x-w/2)*v.videoWidth,(Math.min(y,1-h/2)-h/2)*v.videoHeight,w*v.videoWidth,h*v.videoHeight,0,0,940,400);
-  last=f
- }
- requestAnimationFrame(update)
+ const [x,y]=centers[shot][f];
+ const w=films[shot][6]/1920,h=w*4/3*400/940;
+ ctx.drawImage(v,(x-w/2)*v.videoWidth,(Math.min(y,1-h/2)-h/2)*v.videoHeight,w*v.videoWidth,h*v.videoHeight,0,0,940,400);
+ last=f
 }
+function watch(v){
+ // Anchor the crop to the frame on screen, even when playback skips a frame.
+ const schedule=v.requestVideoFrameCallback?.bind(v)??requestAnimationFrame;
+ const onFrame=(_,frame)=>{
+  const n=frame?Math.round(frame.mediaTime*24):Math.floor(v.currentTime*24+.0001);
+  presented.set(v,Math.min(119,Math.max(0,n)));
+  drawCrop(v);
+  if(v===hero&&!hero.paused)sync();
+  schedule(onFrame)
+ };
+ v.onseeking=()=>presented.delete(v);
+ v.onseeked=()=>drawCrop(v);
+ schedule(onFrame)
+}
+hero.onplay=hero.onpause=()=>{$('#play').textContent=hero.paused?'Play':'Pause'};
 $('#play').onclick=$('.screen').onclick=play;
 $('#mute').onclick=()=>{hero.muted=!hero.muted;$('#mute').textContent=hero.muted?'Unmute':'Mute'};
 $('#blank').onclick=()=>choose(0);$('#ink').onclick=()=>choose(1);
@@ -141,7 +153,7 @@ document.onkeydown=e=>{
 if(typeof centers==='undefined'){
  document.querySelector('main').textContent='Run python src/render.py and python src/check.py in the project folder, then reload this page.';
 }else{
- load(0);update();
+ videos.forEach(watch);load(0);
 }
 </script>
 </html>

@@ -115,10 +115,10 @@ def check(i, ctx):
     for n, q in enumerate(tracks(i)):
         ok, bgr = cap.read()
         assert ok and bgr.shape == (1440, 1920, 3)
-        coord = positions(i, q, spin[n], X, Y, n).astype("f")
+        coord = positions(i, q, spin[n], X, Y, n)
         center = coord[h, w]
-        centers.append([round(float(v), 5) for v in (center + 0.5) / [1920, 1440]])
-        sample = cv.remap(bgr, coord, None, cv.INTER_LINEAR)
+        centers.append(center.copy())
+        sample = cv.remap(bgr, coord.astype("f"), None, cv.INTER_LINEAR)
         v = cv.cvtColor(sample, cv.COLOR_BGR2GRAY)
         if i in (2, 3, 5):
             v = 255 - v
@@ -135,6 +135,9 @@ def check(i, ctx):
             cv.imwrite(f"proofs/{NAMES[i]}.jpg", bgr, [1, 97])
     assert not cap.read()[0]
     cap.release()
+    # Use unrounded output pixels to measure abrupt changes in acceleration.
+    centers = np.asarray(centers, dtype=float)
+    jerk = np.diff(centers, n=3, axis=0)
     stats = {
         "shot": NAMES[i],
         "line": names[i],
@@ -142,10 +145,14 @@ def check(i, ctx):
         "min_correlation": round(float(min(corr)), 4),
         "median_correlation": round(float(np.median(corr)), 4),
         "weakest_frame": int(np.argmin(corr)),
+        "track_rms_jerk_px_per_frame3": round(
+            float(np.sqrt(np.mean(np.sum(jerk**2, axis=1)))), 5
+        ),
         "streams": probe,
     }
     print(stats)
-    return stats, centers, np.hstack(crops)
+    normalized = (centers + 0.5) / [1920, 1440]
+    return stats, normalized.round(7).tolist(), np.hstack(crops)
 
 
 if __name__ == "__main__":
