@@ -94,7 +94,7 @@ def carton(im, m):
     ]
 
 
-def bottle(n, m):
+def bottle(n, im, m):
     # On glass the right bevel moves independently of the outer silhouette.
     keys = [0, 20, 40, 60, 80, 100, 119]
 
@@ -103,6 +103,23 @@ def bottle(n, m):
 
     left = np.median(np.argmax(m[330:531], axis=1))
     r = interp([619, 614, 609, 602, 594, 587, 577])
+    # Track physical glass edges, excluding the moving refracted image of
+    # the liquid. Keys only bound the search around the right front bevel.
+    gray = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
+    row = np.median(gray[321:429], axis=0)
+    row = cv.GaussianBlur(row[None], (5, 1), 0.85)[0]
+    fall = row[:-1] - row[1:]
+
+    def falling_edge(guess):
+        start = round(guess) - 4
+        # Keep the second reflection to the right of the bevel out of the fit.
+        peak = start + np.argmax(fall[start : start + 7])
+        a, b, c = fall[peak - 1 : peak + 2]
+        offset = 0.5 * (c - a) / max(2 * b - a - c, 1e-6)
+        return peak + 0.5 + np.clip(offset, -0.5, 0.5)
+
+    left = falling_edge(left)
+    r = falling_edge(r)
     return [
         [left, 270],
         [r, 273],
@@ -164,7 +181,7 @@ if __name__ == "__main__":
             elif i == 3:
                 q = np.array([screw(im, xy) for xy in q])
             elif i == 2:
-                q = bottle(n, mask)
+                q = bottle(n, im, mask)
             else:
                 q = carton(im, mask)
             qs.append(q)

@@ -85,8 +85,11 @@ vec3 plate(vec2 uv){
 // a fine stroke crossing a pixel boundary stays visible throughout the move.
 vec4 samplePrint(vec2 p){
     vec2 x=dFdx(p), y=dFdy(p);
-    vec2 a=.30*(x+y), b=.30*(x-y);
-    vec2 dx=.60*x, dy=.60*y;
+    // Include the plate's optical footprint even on enlarged close-ups.
+    vec2 scale=iResolution.xy/vec2(textureSize(iChannel0,0));
+    vec2 width=sqrt(vec2(.36)+.034*scale*scale);
+    vec2 dx=width.x*x, dy=width.y*y;
+    vec2 a=.5*(dx+dy), b=.5*(dx-dy);
     return .25*(textureGrad(iChannel1,p+a,dx,dy)+textureGrad(iChannel1,p-a,dx,dy)
                +textureGrad(iChannel1,p+b,dx,dy)+textureGrad(iChannel1,p-b,dx,dy));
 }
@@ -111,6 +114,15 @@ vec2 surface(vec2 p,int id,float spin){
     }
     return p;
 }
+// Matched surface features address the same artwork throughout the shot.
+// The coefficients are in normalized die coordinates, after unrolling.
+vec2 materialPoint(vec2 p,int n){
+    vec4 a=meta(5,n), b=meta(6,n), c=meta(7,n);
+    vec2 t=clamp(2.*p-1.,-1.,1.);
+    vec2 slip=a.xy+a.zw*t.x+b.xy*t.y+b.zw*t.x*t.y
+             +c.xy*t.x*t.x+c.zw*t.y*t.y;
+    return p-slip;
+}
 void mainImage(out vec4 fragColor,in vec2 fragCoord){
     vec2 uv=fragCoord/iResolution.xy;
     int n=clamp(iFrame,0,119);
@@ -119,6 +131,7 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
     vec3 base=plate(uv);
     vec2 q=projectPoint(pose(n),uv);
     vec2 p=surface(q,id,spin);
+    if(id!=6) p=materialPoint(p,n);
     vec2 st=projectPoint(inverse(pose(0)),q);
     vec4 field=textureLod(iChannel2,clamp(st,.01,.99),0.0);
     vec3 normal=normalize(vec3(1.0-2.0*field.rg,max(.1,field.b*2.0-1.0)));
@@ -173,7 +186,12 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
     }
     vec3 pigment=srgbToLinear(color)*max(.12,light+detail*1.95);
     vec3 flash=srgbToLinear(base)*gloss*SPECULAR_GAIN;
-    if(id==1||id==4) pigment+=vec3(gloss*.2);
+    if(id==1||id==4){
+        // The wet layer sits over the print. Carry the dark rims and bright
+        // glints of condensation continuously across the edge of a stroke.
+        pigment*=1.-.38*smoothstep(.015,.115,-detail);
+        pigment+=vec3(gloss*.2+.24*smoothstep(.035,.18,detail));
+    }
     else pigment=mix(pigment,flash,gloss);
     // Preserve the weight of thin dark strokes when filtering onto a bright background.
     float weight=(id==1||id==4||id==6)?1.0:1.74;

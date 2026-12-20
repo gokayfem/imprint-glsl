@@ -33,17 +33,18 @@ Open [Review.html](Review.html) locally after both commands finish. Press **B** 
 | ID | Product | How placement is tracked | Detail to inspect |
 | --- | --- | --- | --- |
 | 1 | Riva · aluminum can | Side edges, rim curvature and rotation measured from condensation | Lot code |
-| 2 | Veil · glass bottle | Silhouette and keyframed glass bevel | Volume |
-| 3 | Relay · portable drive | Four screw centers | Serial number |
+| 2 | Veil · glass bottle | Glass edges measured near the silhouette and keyed front bevel | Volume |
+| 3 | Relay · portable drive | Four screw centers and surface grain | Serial number |
 | 4 | Nival · tapered tube | Side edges, seam, shoulder and rotation at four heights | Ingredients |
-| 5 | Oru · paper carton | Front fold and outer edges | Origin |
+| 5 | Oru · paper carton | Front fold, outer edges and paper fibers | Origin |
 
 ## How it works
 
 1. **Generate unprinted footage.** Nano Banana 3 supplies the stills and Muse Video 2 animates them. [Generation inputs](recipes/inputs.json) record the prompts and point coordinates. To reuse a recipe, supply the matching shot's still for `$still` or video for `$video`. In the maps stage, jobs 1–5 are surface normals and 6–10 are the corresponding depth maps. New generations require fresh tracking.
 2. **Find the surface.** SAM 3.1 supplies one run-length encoded mask per frame. [track.py](src/track.py) fits each product’s motion across the whole shot to suppress jitter without delaying turns. On the can and tube, it also follows droplets along the long axis and around the surface. [surface_fit.py](src/surface_fit.py) measures the visible curves on the can and tube. The reference normal and depth estimates guide shading. The shader samples those estimates using the first frame's coordinates.
-3. **Build the print.** [designs.py](src/designs.py) defines the type and marks. Python reads font outlines and submits triangles. The [winding](src/winding.frag) and [resolve](src/resolve.frag) passes turn the shapes into coverage at eight samples per axis per design unit. The resulting print separations are cached in [dies](dies).
-4. **Project and shade.** [print.glsl](src/print.glsl) maps each output pixel into label coordinates. It adjusts for curvature and roll, then samples four overlapping subpixel areas with texture gradients to reduce shimmer. It clips the print to the mask and blends it with the surface in linear light. Reflections and texture come from the moving plate. FFmpeg encodes the result and copies the example audio.
+3. **Follow the surface texture.** [register.py](src/register.py) unwraps the blank footage and matches droplets, metal grain and paper fibers across frames. It fits one smooth correction across each face so the same physical detail maps to the same part of the design as the product moves. On the clear bottle, the tracker measures the glass edges directly because reflections can move independently of the glass.
+4. **Build the print.** [designs.py](src/designs.py) defines the type and marks. Python reads font outlines and submits triangles. The [winding](src/winding.frag) and [resolve](src/resolve.frag) passes turn the shapes into coverage at eight samples per axis per design unit. The resulting print separations are cached in [dies](dies).
+5. **Project and shade.** [print.glsl](src/print.glsl) maps each output pixel into label coordinates. It adjusts for curvature, roll and the measured surface motion, then samples four overlapping subpixel areas with texture gradients to reduce shimmer. It clips the print to the mask and blends it with the surface in linear light. Reflections and texture come from the moving plate. FFmpeg encodes the result and copies the example audio.
 
 ## Use your own artwork
 
@@ -63,7 +64,7 @@ For a new **flat face**, provide a constant-frame-rate clip and a corner track. 
 }
 ```
 
-The keyed form interpolates corners linearly and holds the nearest key outside that range. Use more keys for nonlinear motion. Optional inputs are `--mask` for a synchronized white-on-black subject video, `--normals` for a reference RGB normal map, `--depth` for a grayscale reference with white in the distance, and `--scale 2` for double resolution. Choose a fresh output filename.
+This general-purpose command follows the supplied corners. The example-specific surface corrections run in `render.py`. The keyed form interpolates corners linearly and holds the nearest key outside that range. Use more keys for nonlinear motion. Optional inputs are `--mask` for a synchronized white-on-black subject video, `--normals` for a reference RGB normal map, `--depth` for a grayscale reference with white in the distance, and `--scale 2` for double resolution. Choose a fresh output filename.
 
 For a **curved product**, start with the can or tube calibration. The supplied trackers use shot-specific features. A new object needs its own fit, particularly when the surface turns away from the camera or passes behind another object.
 
@@ -76,9 +77,10 @@ python src/render.py --shots 1 4 --frames 0 60 119 --debug 6
 
 Find the PNGs in `cache/review`. Debug modes show projected coverage (1), normals (2), relative depth (3), mask (4), lighting (5) and the tracking grid (6). Omit `--debug` for the finished print.
 
-- **Motion** — Run `python src/track.py` and then `python src/surface_fit.py` to replace the supplied track and curvature files from the example videos and masks.
+- **Motion** — Run `python src/track.py`, `python src/surface_fit.py` and `python src/register.py` in that order to rebuild the example tracks, curvature and surface corrections. Rerun registration after changing the tracks or curvature.
 - **Typography** — Edit [designs.py](src/designs.py) and run `python src/render.py --shots 1 --rebuild` to rebuild that design in memory. This optional path requires the local fonts listed in [outline.py](src/outline.py). Font files are excluded.
 - **Print quality** — [check.py](src/check.py) decodes the finished films and samples one small line in product coordinates on every frame. It writes `proofs/Microprint.png` and `proofs/checks.json`. Correlation measures similarity to the supplied artwork. The RMS jerk of the projected line center measures changes in acceleration in output pixels per frame cubed. Compare this value between revisions of the same shot, since a fast turn also raises it. Neither measurement establishes physical registration independently of the track.
+- **Surface slip** — On the four textured products, the check also matches patches in the blank footage 60 frames apart. The fit uses shorter intervals of 3, 13 and 25 frames. The report compares median displacement before and after registration in pixels of the unwrapped design. A moving droplet or changing reflection can still contribute to this measurement.
 
 ## Shader credits
 

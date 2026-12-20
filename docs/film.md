@@ -19,7 +19,7 @@ The same artwork follows the product throughout the shot. The opening lot code a
 
 ## Truth
 
-The stills, unprinted motion, masks, map estimates and shader output are the actual intermediates and renders. The wire grid is the shader sampling a regular pattern in label coordinates. The depth and normals come from the source still. They help set lighting on the tracked surface. The design geometry and tracking settings were calibrated separately for the five shots. Close-ups use higher-resolution renders of the same artwork and motion tracks. The can and tube crops follow the projected ink as the surface turns. The crop and stage descriptions are editorial additions.
+The stills, unprinted motion, masks, map estimates and shader output are the actual intermediates and renders. The wire grid is the shader sampling a regular pattern in label coordinates. The depth and normals come from the source still. They help set lighting on the tracked surface. The design geometry and tracking settings were calibrated separately for the five shots. Close-ups use higher-resolution renders of the same artwork and motion tracks. The can close-up follows both the can body and the projected ink to show the rotation. The tube crop follows the projected print. The crop and stage descriptions are editorial additions.
 
 The film omits account interfaces, generation waits and unsuccessful trials. It makes no claims about measured physical depth, automatic tracking of unseen objects, optical character recognition or valid retail barcodes.
 

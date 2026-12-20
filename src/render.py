@@ -10,6 +10,7 @@ import numpy as np
 
 from media import NAMES, REV, ROOT, H, W, frames, masks, matrix, read_map, tracks, unit
 from outline import load_die
+from projection import TEXTURED
 
 
 def controls(i):
@@ -38,6 +39,12 @@ def controls(i):
         value[:120, 3, :] = curve[:, :4]
         value[:120, 4, :2] = curve[:, 4:]
         value[:120, 4, 2] = shear
+    # Six pairs of residual UV coefficients in three texels per frame.
+    if i in TEXTURED:
+        offsets = np.asarray(read_map(i, "registration"))
+        value[: len(qs), 5:8, :] = offsets.reshape(len(qs), 3, 4)
+    else:
+        value[: len(qs), 5:8, :] = 0
     for n, q in enumerate(qs):
         value[n, :3, :3] = matrix((q + 0.5) / [W, H], unit).T
         value[n, :3, 3] = [spin[n], i, center]
