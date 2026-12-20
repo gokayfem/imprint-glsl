@@ -4,14 +4,15 @@ No crop from this analysis is used for generation or compositing."""
 import json
 import os
 import subprocess
-from functools import lru_cache
 from pathlib import Path
 
 import cv2 as cv
 import numpy as np
 
-from media import NAMES, ROOT, matrix, read_map, tracks, unit, warp
+from media import NAMES, ROOT, read_map, tracks
 from outline import load_die
+from projection import SIZES, TEXTURED, basis, positions, values
+from register import rectify
 from render import context
 
 regions = [
@@ -25,43 +26,58 @@ regions = [
 names = ["", "Lot code", "Volume", "Serial number", "Ingredients", "Origin"]
 
 
-@lru_cache(None)
-def values(i, name):
-    return read_map(i, name)
+def surface_slip(i):
+    """Compare blank-plate patches 60 frames apart, beyond the 25-frame fit."""
+    stride = 5
+    images = rectify(i, stride)
+    coeff = values(i, "registration")
+    w, h = SIZES[i]
+    mask = np.zeros_like(images[0])
+    mask[round(0.13 * h) : round(0.9 * h), round(0.16 * w) : round(0.84 * w)] = 255
+    errors = []
 
+    def peak(left, center, right):
+        return 0.5 * (right - left) / max(1e-6, 2 * center - left - right)
 
-def positions(i, q, spin, X, Y, n):
-    x = X.copy()
-    y = Y.copy()
-    a = 2 * X - 1
-    if i in (1, 4):
-        l0, l1, c0, c1, y0, y1 = values(i, "profile")[n]
-        tilt = values(i, "shear")[n]
-        omega = spin + tilt * (Y - 0.5)
-        z = (Y - y0) / (y1 - y0)
-        target = a + omega
-        raw = target.copy()
-        for _ in range(8):
-            radius = 1.0 if i == 1 else 1.16 - 0.29 * y
-            v = np.clip((Y - 0.02) / 0.96, 0, 1)
-            bend = 1.0 if i == 1 else 0.12 + 0.88 * v * v * (3.0 - 2.0 * v)
-            ratio = np.clip(raw / radius, -0.9999, 0.9999)
-            angle = np.arcsin(ratio)
-            raw -= (raw + bend * (angle * radius - raw) - target) / (
-                1 + bend * (1 / np.sqrt(1 - ratio * ratio) - 1)
+    # Match patches directly, independently of the optical flow used for fitting.
+    for a, (first, last) in enumerate(zip(images, images[60 // stride :])):
+        points = cv.goodFeaturesToTrack(first, 180, 0.01, 9, mask=mask)
+        if points is None:
+            continue
+        for x, y in points[:, 0].astype(int):
+            patch = first[y - 9 : y + 10, x - 9 : x + 10]
+            window = last[y - 17 : y + 18, x - 17 : x + 18]
+            score = cv.matchTemplate(window, patch, cv.TM_CCOEFF_NORMED)
+            _, quality, _, (u, v) = cv.minMaxLoc(score)
+            if quality < 0.66 or min(u, v) < 1 or max(u, v) > 15:
+                continue
+            shift = (
+                np.array(
+                    [
+                        u + peak(*score[v, u - 1 : u + 2]),
+                        v + peak(*score[v - 1 : v + 2, u]),
+                    ]
+                )
+                - 8
             )
-            x = 0.5 * (1 + raw)
-            y = (
-                Y
-                + (x - 0.5) * (l0 + z * (l1 - l0))
-                + (1.0 - np.cos(angle)) * (c0 + z * (c1 - c0))
+            start = np.array([x, y]) + 0.5
+            n = a * stride
+            offset = (
+                basis((start + shift) / SIZES[i]) @ coeff[n + 60]
+                - basis(start / SIZES[i]) @ coeff[n]
             )
-    return (
-        warp(np.c_[x.ravel(), y.ravel()], matrix(unit, (q + 0.5) * 2)).reshape(
-            *x.shape, 2
-        )
-        - 0.5
-    )
+            errors.append(
+                [np.linalg.norm(shift), np.linalg.norm(shift - offset * SIZES[i])]
+            )
+    if not errors:
+        raise ValueError(f"No reliable surface checks for {NAMES[i]}")
+    base, corrected = np.median(errors, axis=0)
+    return {
+        "matches": len(errors),
+        "frame_gap": 60,
+        "median_before_px": round(float(base), 3),
+        "median_after_px": round(float(corrected), 3),
+    }
 
 
 def check(i, ctx):
@@ -150,6 +166,8 @@ def check(i, ctx):
         ),
         "streams": probe,
     }
+    if i in TEXTURED:
+        stats["unwrapped_surface_slip"] = surface_slip(i)
     print(stats)
     normalized = (centers + 0.5) / [1920, 1440]
     return stats, normalized.round(7).tolist(), np.hstack(crops)

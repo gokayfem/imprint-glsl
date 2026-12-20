@@ -7,10 +7,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from check import positions
+from check import surface_slip
 from media import H, W, masks, matrix, read_map, tracks, unit, warp
 from motion import smooth_motion
 from pin import corners
+from projection import positions
+from register import solve
 from render import matte
 
 
@@ -51,6 +53,28 @@ class Motion(unittest.TestCase):
         path = 10 + t * 0.4
         result = smooth_motion(path + 0.4 * (-1.0) ** t)
         self.assertLess(np.max(np.abs(result - path)), 0.1)
+
+    def test_shared_motion_rejects_a_moving_highlight(self):
+        x, y = np.meshgrid(np.arange(10, 100, 10), np.arange(10, 100, 10))
+        points = np.column_stack([x.ravel(), y.ravel()])
+        motion = np.array([0.8, -0.3])
+        pairs = []
+        for n in range(4):
+            end = points + (n + 1) * motion
+            end[0] += [-5, 7]
+            pairs.append((n, n + 1, points + n * motion, end))
+        correction = solve(pairs, (100, 100), 5)
+        expected = (np.arange(5) - 2)[:, None] * motion
+        np.testing.assert_allclose(correction[:, 0] * 100, expected, atol=0.01)
+
+    def test_surface_attachment(self):
+        # A smooth trajectory can still drift relative to the actual plate.
+        for i in (1, 3, 4, 5):
+            with self.subTest(shot=i):
+                slip = surface_slip(i)
+                self.assertGreater(slip["matches"], 50)
+                self.assertLess(slip["median_after_px"], 0.6)
+                self.assertLess(slip["median_after_px"], slip["median_before_px"])
 
     def test_projected_motion(self):
         # Check the final projection across the label, including spin and bend.
