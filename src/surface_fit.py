@@ -6,9 +6,9 @@ import cv2 as cv
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import least_squares
-from scipy.signal import savgol_filter
 
 from media import REV, ROOT, frames, matrix, save_map, tracks, unit
+from motion import smooth_motion
 
 
 def edge_fit(x, y, rad, prior, flat=False):
@@ -83,7 +83,7 @@ def edges(i, im, q):
 def fit(i):
     qs = tracks(i)
     raw = np.array([edges(i, im, qs[n]) for n, im in frames(i)])
-    edges_sm = savgol_filter(raw, 31, 2, axis=0)
+    edges_sm = smooth_motion(raw)
     print(i, "[center, slope, arc] top then bottom")
     print(np.round(edges_sm[::20], 4), np.round(edges_sm[-1], 4))
     angles = edges_sm[:, [1, 4]]

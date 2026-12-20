@@ -41,9 +41,9 @@ Open [Review.html](Review.html) locally after both commands finish. Press **B** 
 ## How it works
 
 1. **Generate unprinted footage.** Nano Banana 3 supplies the stills and Muse Video 2 animates them. [Generation inputs](recipes/inputs.json) record the prompts and point coordinates. To reuse a recipe, supply the matching shot's still for `$still` or video for `$video`. In the maps stage, jobs 1–5 are surface normals and 6–10 are the corresponding depth maps. New generations require fresh tracking.
-2. **Find the surface.** SAM 3.1 supplies one run-length encoded mask per frame. [track.py](src/track.py) estimates a quadrilateral for each product. [surface_fit.py](src/surface_fit.py) measures the visible curves on the can and tube. The reference normal and depth estimates guide shading. The shader samples those estimates using the first frame's coordinates.
+2. **Find the surface.** SAM 3.1 supplies one run-length encoded mask per frame. [track.py](src/track.py) fits each product’s motion across the whole shot to suppress jitter without delaying turns. On the can and tube, it also follows droplets along the long axis and around the surface. [surface_fit.py](src/surface_fit.py) measures the visible curves on the can and tube. The reference normal and depth estimates guide shading. The shader samples those estimates using the first frame's coordinates.
 3. **Build the print.** [designs.py](src/designs.py) defines the type and marks. Python reads font outlines and submits triangles. The [winding](src/winding.frag) and [resolve](src/resolve.frag) passes turn the shapes into coverage at eight samples per axis per design unit. The resulting print separations are cached in [dies](dies).
-4. **Project and shade.** [print.glsl](src/print.glsl) maps each output pixel into label coordinates. It adjusts for curvature and roll, filters the print with texture gradients, clips it to the mask and blends it with the surface in linear light. Reflections and texture come from the moving plate. FFmpeg encodes the result and copies the example audio.
+4. **Project and shade.** [print.glsl](src/print.glsl) maps each output pixel into label coordinates. It adjusts for curvature and roll, then samples four overlapping subpixel areas with texture gradients to reduce shimmer. It clips the print to the mask and blends it with the surface in linear light. Reflections and texture come from the moving plate. FFmpeg encodes the result and copies the example audio.
 
 ## Use your own artwork
 
@@ -78,7 +78,7 @@ Find the PNGs in `cache/review`. Debug modes show projected coverage (1), normal
 
 - **Motion** — Run `python src/track.py` and then `python src/surface_fit.py` to replace the supplied track and curvature files from the example videos and masks.
 - **Typography** — Edit [designs.py](src/designs.py) and run `python src/render.py --shots 1 --rebuild` to rebuild that design in memory. This optional path requires the local fonts listed in [outline.py](src/outline.py). Font files are excluded.
-- **Print quality** — [check.py](src/check.py) decodes the finished films and samples one small line in product coordinates on every frame. It writes `proofs/Microprint.png` and `proofs/checks.json`. Correlation measures similarity to the supplied artwork. It cannot establish spelling accuracy, readability or physical registration independently of the track.
+- **Print quality** — [check.py](src/check.py) decodes the finished films and samples one small line in product coordinates on every frame. It writes `proofs/Microprint.png` and `proofs/checks.json`. Correlation measures similarity to the supplied artwork. The RMS jerk of the projected line center measures changes in acceleration in output pixels per frame cubed. Compare this value between revisions of the same shot, since a fast turn also raises it. Neither measurement establishes physical registration independently of the track.
 
 ## Shader credits
 

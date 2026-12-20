@@ -42,7 +42,6 @@ float cloud(vec2 p) {
 #define DEBUG_MODE 0
 #endif
 const float INK_DENSITY=1.0;
-const float FILTER_BIAS=-0.27;
 const float PAPER_TOOTH=0.19;
 const float SPECULAR_GAIN=0.94;
 const float WRAP=1.0;
@@ -82,7 +81,16 @@ vec3 plate(vec2 uv){
     }
     return clamp(col,0.0,1.0);
 }
-// Unroll only the ink. The label is sampled once from its original, immutable die.
+// Filter four subpixel footprints in label space. Overlap them slightly so
+// a fine stroke crossing a pixel boundary stays visible throughout the move.
+vec4 samplePrint(vec2 p){
+    vec2 x=dFdx(p), y=dFdy(p);
+    vec2 a=.30*(x+y), b=.30*(x-y);
+    vec2 dx=.60*x, dy=.60*y;
+    return .25*(textureGrad(iChannel1,p+a,dx,dy)+textureGrad(iChannel1,p-a,dx,dy)
+               +textureGrad(iChannel1,p+b,dx,dy)+textureGrad(iChannel1,p-b,dx,dy));
+}
+// Unroll only the ink. Always sample the original die.
 vec2 surface(vec2 p,int id,float spin){
     float x=2.0*p.x-1.0;
     if(id==1||id==4){
@@ -119,7 +127,7 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
     float mask=textureLod(iChannel3,uv,0.0).r;
     float footprint=step(max(abs(q.x-.5),abs(q.y-.5)),.5);
     // Gradient filtering is evaluated before branching so strokes antialias on curved edges.
-    vec4 art=textureGrad(iChannel1,p,dFdx(p)*exp2(FILTER_BIAS),dFdy(p)*exp2(FILTER_BIAS));
+    vec4 art=samplePrint(p);
     vec3 ink=art.rgb;
     float alpha=(id==6 ? art.a : max(ink.r,ink.g))*mask*footprint;
     vec2 offset=1.0/vec2(textureSize(iChannel0,0));

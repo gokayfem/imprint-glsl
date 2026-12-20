@@ -6,9 +6,9 @@ import os
 import cv2 as cv
 import numpy as np
 from scipy.interpolate import PchipInterpolator
-from scipy.signal import savgol_filter
 
 from media import REV, ROOT, frames, masks, matrix, save_map
+from motion import smooth_motion
 
 
 def component(m):
@@ -111,10 +111,13 @@ def bottle(n, m):
     ]
 
 
-def roll(fr, q, i):
+ROLL_HEIGHT = 540
+
+
+def roll(fr, q):
     # Residual roll around the long axis is observable in condensation.
-    base = np.float32([[0, 0], [220, 0], [220, 540], [0, 540]])
-    rect = cv.warpPerspective(fr, matrix(q, base), (220, 540))
+    base = np.float32([[0, 0], [220, 0], [220, ROLL_HEIGHT], [0, ROLL_HEIGHT]])
+    rect = cv.warpPerspective(fr, matrix(q, base), (220, ROLL_HEIGHT))
     return cv.cvtColor(rect, cv.COLOR_BGR2GRAY)
 
 
@@ -140,7 +143,9 @@ def residual(samples):
             np.median(dx[(y0 >= a0) & (y0 < a1)])
             for a0, a1 in itertools.pairwise(edges)
         ]
-        slope = np.polyfit((edges[:-1] + edges[1:]) / 1080 - 0.5, bands, 1)[0]
+        slope = np.polyfit(
+            (edges[:-1] + edges[1:]) / (2 * ROLL_HEIGHT) - 0.5, bands, 1
+        )[0]
         d.append([np.median(dx), np.median(y1 - y0), np.nan_to_num(slope)])
     return np.vstack([np.zeros(3), np.cumsum(np.array(d), axis=0)])
 
@@ -163,7 +168,9 @@ if __name__ == "__main__":
             else:
                 q = carton(im, mask)
             qs.append(q)
-        smooth = savgol_filter(qs, 13 if i != 2 else 21, 3, axis=0)
+        # The tube swings quickly through its midpoint. Preserve that turn
+        # while suppressing quantization of the mask and edge measurements.
+        smooth = smooth_motion(qs, period=16 if i == 4 else 30)
         err = np.linalg.norm(smooth - qs, axis=2)
         print(
             i,
@@ -173,13 +180,18 @@ if __name__ == "__main__":
             np.abs(np.diff(smooth, axis=0)).max(),
         )
         print(smooth[[0, 60, 119]].round(1))
-        save_map(i, "track", smooth.round(5).tolist())
         if i in (1, 4):
-            samples = [roll(f, q, i) for f, q in zip(frs, smooth)]
+            samples = [roll(f, q) for f, q in zip(frs, smooth)]
             r = residual(samples)
             print("flow", r[::10].round(3), r[-1])
-            spin = savgol_filter(r[:, 0], 21, 3)
-            shear = savgol_filter(r[:, 2], 31, 2)
+            # The droplets also measure motion along the axis. Recover the
+            # small vertical shifts that the silhouette alone misses, in
+            # input pixels along the rotated product, before fitting the rims.
+            axial = smooth_motion(r[:, 1], period=11 if i == 4 else 30)
+            axial -= (axial[0] + axial[-1]) / 2
+            axis = (smooth[:, 3] - smooth[:, 0]) / ROLL_HEIGHT
+            smooth += axial[:, None, None] * axis[:, None, :]
+            spin, shear = smooth_motion(r[:, [0, 2]]).T
             shear -= 0.5 * (shear[0] + shear[-1])
             save_map(i, "shear", shear.round(7).tolist())
             save_map(i, "spin", (spin - (spin[0] + spin[-1]) / 2).round(7).tolist())
@@ -188,3 +200,4 @@ if __name__ == "__main__":
                 str(REV / f"{i}-flow.jpg"), np.hstack(samples[::20] + [samples[-1]])
             )
             del samples, frs
+        save_map(i, "track", smooth.round(5).tolist())
