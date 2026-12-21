@@ -68,6 +68,8 @@ This general-purpose command follows the supplied corners. The example-specific 
 
 For a **curved product**, start with the can or tube calibration. The supplied trackers use shot-specific features. A new object needs its own fit, particularly when the surface turns away from the camera or passes behind another object.
 
+For an **already printed cylinder**, see the [label repair guide](docs/repair.md) and [source prompts](recipes/repair-prompts.md). The repair pass tracks existing print and fits new lettering between two curved banner lines. It requires a matching label calibration.
+
 ## Inspect and modify
 
 ```sh
