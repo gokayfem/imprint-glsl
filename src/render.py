@@ -106,8 +106,12 @@ def encoder(i, width, height):
     return sp.Popen(cmd, stdin=sp.PIPE)
 
 
-def material(ctx, debug=0):
+def material(ctx, debug=0, *, repair=False):
     shader = ROOT.joinpath("src/print.glsl").read_text()
+    entry = "mainImage"
+    if repair:
+        shader += "\n" + ROOT.joinpath("src/repair.glsl").read_text()
+        entry = "repairImage"
     prefix = """#version 330
 uniform vec3 iResolution;
 uniform int iFrame;
@@ -119,7 +123,7 @@ out vec4 screen;
         fragment_shader=prefix
         + f"#define DEBUG_MODE {debug}\n"
         + shader
-        + "\nvoid main(){ mainImage(screen, gl_FragCoord.xy); }",
+        + f"\nvoid main(){{ {entry}(screen, gl_FragCoord.xy); }}",
     )
     quad = ctx.vertex_array(program, [])
     return program, quad
