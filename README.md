@@ -87,3 +87,25 @@ Find the PNGs in `cache/review`. Debug modes show projected coverage (1), normal
 ## Shader credits
 
 Color transfer and luminance helpers come from [Shader Skills](https://github.com/gokayfem/shader-skills). The paper treatment adapts the noise functions and ink behavior of [GLSL Studies, print 04](https://github.com/gokayfem/glsl-studies/blob/main/print/lib/04_letterpress_impression_with_ink_squeeze.glsl). The [third-party notices](licenses) cover those contributions.
+
+## Citation
+
+If you use this repository in your work, please cite it using the BibTeX below or the [citation metadata](CITATION.cff). Please also cite any third-party work you use.
+
+Repository maintained by [Gökay Aydoğan](https://www.researchgate.net/profile/Goekay-Aydogan-2) at [fal.ai](https://fal.ai) ([ORCID](https://orcid.org/0000-0002-2343-9433) · [gokay@fal.ai](mailto:gokay@fal.ai)).
+
+<details>
+<summary>📚 <i>BibTeX</i></summary>
+
+```bibtex
+@misc{aydogan2026imprintglsl,
+  author       = {Gökay Aydoğan},
+  title        = {{Imprint GLSL}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/gokayfem/imprint-glsl}},
+  note         = {GitHub repository, fal.ai},
+  url          = {https://github.com/gokayfem/imprint-glsl}
+}
+```
+
+</details>
